@@ -1,0 +1,11 @@
+{
+  "name": "vida-em-foco",
+  "version": "1.0.0",
+  "description": "Sistema de produtividade e organização de vida",
+  "private": true,
+  "capacitor": {
+    "android": {
+      "allowMixedContent": true
+    }
+  }
+}

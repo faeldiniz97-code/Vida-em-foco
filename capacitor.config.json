@@ -1,0 +1,8 @@
+{
+  "appId": "com.vidaemfoco.app",
+  "appName": "Vida em Foco",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}

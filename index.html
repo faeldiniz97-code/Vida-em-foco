@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#e8b86d">
+  <meta name="description" content="Metas, pilares da vida, hábitos e estudos">
+  <title>Vida em Foco - Produtividade e Vida</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">◇</span>
+        <h1>Vida em Foco</h1>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-section="dashboard">
+          <span class="nav-icon">▣</span>
+          Dashboard
+        </button>
+        <button class="nav-btn" data-section="metas">
+          <span class="nav-icon">◎</span>
+          Metas
+        </button>
+        <button class="nav-btn" data-section="pilares">
+          <span class="nav-icon">⬡</span>
+          Pilares da Vida
+        </button>
+        <button class="nav-btn" data-section="habitos">
+          <span class="nav-icon">✓</span>
+          Hábitos
+        </button>
+        <button class="nav-btn" data-section="estudos">
+          <span class="nav-icon">◈</span>
+          Estudos
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="date-display" id="currentDate"></span>
+        <div class="sidebar-actions">
+          <button type="button" class="btn btn-outline btn-small btn-block" id="btn-export">Exportar dados</button>
+          <label class="btn btn-outline btn-small btn-block" style="margin-bottom:0;cursor:pointer;">
+            Importar dados <input type="file" id="input-import" accept=".json" hidden>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Modal adicionar pilar -->
+    <div id="modal-pilar" class="modal" role="dialog" aria-labelledby="modal-pilar-title" aria-hidden="true">
+      <div class="modal-backdrop" data-close="modal-pilar"></div>
+      <div class="modal-content">
+        <h3 id="modal-pilar-title">Novo pilar</h3>
+        <form id="form-pilar">
+          <label for="input-pilar-nome">Nome do pilar</label>
+          <input type="text" id="input-pilar-nome" placeholder="Ex: Criatividade" required>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" data-close="modal-pilar">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Adicionar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <main class="content">
+      <!-- DASHBOARD -->
+      <section id="dashboard" class="section active">
+        <header class="section-header">
+          <h2>Dashboard</h2>
+          <p class="subtitle">Visão geral do seu dia e progresso</p>
+        </header>
+        <div class="dashboard-grid">
+          <div class="card card-highlight">
+            <h3>Foco de Hoje</h3>
+            <ul id="dashboard-tarefas-hoje" class="focus-list"></ul>
+            <button class="btn-link" data-section="metas">Ver metas diárias →</button>
+          </div>
+          <div class="card">
+            <h3>Hábitos de Hoje</h3>
+            <div id="dashboard-habitos" class="habitos-preview"></div>
+            <div class="progress-bar" id="dashboard-habitos-bar" style="display:none;"><div class="progress-fill" id="dashboard-habitos-fill"></div></div>
+            <button class="btn-link" data-section="habitos">Completar hábitos →</button>
+          </div>
+          <div class="card">
+            <h3>Pilares – Esta Semana</h3>
+            <div id="dashboard-pilares" class="pilares-preview"></div>
+            <button class="btn-link" data-section="pilares">Avaliar pilares →</button>
+          </div>
+          <div class="card">
+            <h3>Estudos</h3>
+            <div id="dashboard-estudos" class="estudos-preview"></div>
+            <div class="progress-bar" id="dashboard-estudos-bar" style="display:none;"><div class="progress-fill" id="dashboard-estudos-fill"></div></div>
+            <button class="btn-link" data-section="estudos">Registrar estudo →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- METAS -->
+      <section id="metas" class="section">
+        <header class="section-header">
+          <h2>Metas</h2>
+          <p class="subtitle">Anuais → Mensais → Semanais → Diárias</p>
+        </header>
+        <div class="metas-tabs">
+          <button class="tab-btn active" data-level="anual">Anuais</button>
+          <button class="tab-btn" data-level="mensal">Mensais</button>
+          <button class="tab-btn" data-level="semanal">Semanais</button>
+          <button class="tab-btn" data-level="diaria">Diárias</button>
+        </div>
+        <div class="metas-summary" id="metas-summary"></div>
+        <div class="metas-content">
+          <div class="metas-level active" data-level="anual">
+            <div class="metas-list" id="metas-anual"></div>
+            <form class="meta-form" id="form-meta-anual">
+              <input type="text" placeholder="Nova meta anual..." required>
+              <button type="submit">Adicionar</button>
+            </form>
+          </div>
+          <div class="metas-level" data-level="mensal">
+            <div class="metas-list" id="metas-mensal"></div>
+            <form class="meta-form" id="form-meta-mensal">
+              <input type="text" placeholder="Nova meta mensal..." required>
+              <button type="submit">Adicionar</button>
+            </form>
+          </div>
+          <div class="metas-level" data-level="semanal">
+            <div class="metas-list" id="metas-semanal"></div>
+            <form class="meta-form" id="form-meta-semanal">
+              <input type="text" placeholder="Nova meta semanal..." required>
+              <button type="submit">Adicionar</button>
+            </form>
+          </div>
+          <div class="metas-level" data-level="diaria">
+            <div class="metas-list" id="metas-diaria"></div>
+            <form class="meta-form" id="form-meta-diaria">
+              <input type="text" placeholder="Nova meta/tarefa de hoje..." required>
+              <button type="submit">Adicionar</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- PILARES DA VIDA -->
+      <section id="pilares" class="section">
+        <header class="section-header">
+          <h2>Pilares da Vida</h2>
+          <p class="subtitle">Avalie e equilibre as áreas da sua vida</p>
+        </header>
+        <div class="pilares-grid" id="pilares-grid"></div>
+        <div class="pilares-actions">
+          <button class="btn btn-secondary" id="btn-add-pilar">+ Adicionar pilar</button>
+          <button class="btn btn-outline" id="btn-reset-avaliacao">Resetar avaliação da semana</button>
+        </div>
+      </section>
+
+      <!-- HÁBITOS -->
+      <section id="habitos" class="section">
+        <header class="section-header">
+          <h2>Habit Track</h2>
+          <p class="subtitle">Acompanhe seus hábitos diários e sequências</p>
+        </header>
+        <div class="habitos-calendario">
+          <div class="calendario-header">
+            <button class="btn-icon" id="habitos-prev">‹</button>
+            <span id="habitos-mes-ano"></span>
+            <button class="btn-icon" id="habitos-next">›</button>
+          </div>
+          <div class="habitos-grid-wrapper">
+            <div class="habitos-lista-nomes" id="habitos-nomes"></div>
+            <div class="habitos-grid" id="habitos-grid"></div>
+          </div>
+        </div>
+        <div class="habitos-config">
+          <h3>Meus hábitos</h3>
+          <ul id="habitos-list"></ul>
+          <form class="habito-form" id="form-habito">
+            <input type="text" placeholder="Nome do hábito (ex: Meditar 10 min)" required>
+            <button type="submit">Adicionar hábito</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ESTUDOS -->
+      <section id="estudos" class="section">
+        <header class="section-header">
+          <h2>Estudos</h2>
+          <p class="subtitle">Registre horas, matérias e objetivos</p>
+        </header>
+        <div class="estudos-layout">
+          <div class="card estudos-form-card">
+            <h3>Registrar estudo</h3>
+            <form id="form-estudo">
+              <label>Matéria / Assunto</label>
+              <input type="text" id="estudo-materia" placeholder="Ex: JavaScript, Matemática" required>
+              <label>Tempo (minutos)</label>
+              <input type="number" id="estudo-minutos" placeholder="30" min="1" required>
+              <label>Notas (opcional)</label>
+              <textarea id="estudo-notas" rows="2" placeholder="O que estudou?"></textarea>
+              <button type="submit" class="btn btn-primary">Registrar</button>
+            </form>
+          </div>
+          <div class="estudos-stats">
+            <div class="card">
+              <h3>Hoje</h3>
+              <p class="big-number" id="estudos-hoje-min">0</p>
+              <p class="label">minutos</p>
+            </div>
+            <div class="card">
+              <h3>Esta semana</h3>
+              <p class="big-number" id="estudos-semana-min">0</p>
+              <p class="label"><span id="estudos-semana-label">minutos</span> <span class="estudo-meta-wrap">· meta: <input type="number" id="estudo-meta-semana" min="0" placeholder="300" title="Meta semanal (min)"> min</span></p>
+            </div>
+          </div>
+        </div>
+        <div class="estudos-histórico">
+          <h3>Histórico recente</h3>
+          <ul id="estudos-lista"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('service-worker.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
